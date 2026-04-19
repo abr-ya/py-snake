@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pygame
 
+from sounds import load_sounds
+
 # --- Constants ---
 GRID_W, GRID_H = 30, 20
 CELL = 24
@@ -113,6 +115,7 @@ def main() -> None:
     clock = pygame.time.Clock()
     font = _pick_ui_font(22)
     font_small = _pick_ui_font(18)
+    sound_move, sound_eat, sound_hurt = load_sounds()
 
     state = "PLAYING"
     score = 0
@@ -125,6 +128,8 @@ def main() -> None:
 
     def lose_life() -> None:
         nonlocal lives, snake, direction, pending_dir, food, state, highscores_display
+        if sound_hurt is not None:
+            sound_hurt.play()
         lives -= 1
         if lives <= 0:
             highscores_display = save_highscore(HIGHSCORES_FILE, score)
@@ -188,8 +193,12 @@ def main() -> None:
                 if new_head == food:
                     score += SCORE_PER_FOOD
                     food = random_food_cell(set(snake))
+                    if sound_eat is not None:
+                        sound_eat.play()
                 else:
                     snake.pop()
+                    if sound_move is not None:
+                        sound_move.play()
 
         # Draw
         screen.fill(COLOR_BG)
